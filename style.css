@@ -1,0 +1,237 @@
+/* === 1. GLOBAL RESET & VARIABLES === */
+:root {
+    --gold: #FFD700;
+    --blue-dark: #0a192f;
+    --blue-cake: #1e3c72;
+    --yellow-cake: #FDC830;
+    --glass: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --text-main: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--blue-dark);
+    color: var(--text-main);
+    overflow: hidden; /* Main body doesn't scroll, screens do */
+    height: 100vh;
+    width: 100vw;
+}
+
+/* === 2. BACKGROUND ANIMATION === */
+.gradient-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1e3c72);
+    background-size: 400% 400%;
+    animation: gradientMove 15s ease infinite;
+    z-index: -2;
+}
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.noise-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.03);
+    pointer-events: none; z-index: -1;
+}
+
+/* === 3. LIGHTBOX STYLES === */
+.lightbox {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+.lightbox.show { opacity: 1; pointer-events: all; }
+
+.lightbox img {
+    max-width: 90%; max-height: 80%;
+    border: 3px solid var(--gold);
+    border-radius: 10px;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    object-fit: contain; 
+}
+.lightbox.show img { transform: scale(1); }
+
+.close-btn {
+    position: absolute; top: 20px; right: 30px;
+    font-size: 40px; color: white; cursor: pointer;
+    z-index: 10001;
+}
+
+/* === 4. UI COMPONENTS === */
+.btn-primary {
+    background: linear-gradient(135deg, var(--gold), #ffae00);
+    border: none; padding: 15px 40px; border-radius: 50px;
+    font-size: 1.2rem; font-weight: bold; color: #333;
+    cursor: pointer; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    transition: transform 0.2s;
+    margin-top: 20px;
+}
+.btn-primary:active { transform: scale(0.95); }
+
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+}
+
+/* === 5. SCREEN LOGIC (FIXED SCROLLING) === */
+.screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+    padding: 20px;
+    overflow-y: auto; /* Enable vertical scroll */
+    -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+}
+.screen.active { opacity: 1; pointer-events: all; z-index: 10; }
+
+/* For screens that should be centered (Landing/Hero) */
+.centered-screen {
+    justify-content: center;
+}
+
+/* For screens with lots of content (Gallery/Wishes) */
+.scrollable-screen {
+    justify-content: flex-start; /* Start at top */
+    padding-top: 50px; /* Space from top edge */
+}
+
+.hidden { display: none !important; }
+
+/* === 6. LANDING & HERO === */
+#countdown-display {
+    font-size: 8rem; font-weight: 700; color: var(--gold);
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    margin: 20px 0;
+}
+.title-reveal {
+    font-family: 'Playfair Display', serif; font-size: 2.2rem;
+    text-align: center; line-height: 1.2; margin-bottom: 2rem;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.gold-text { color: var(--gold); }
+
+/* CAKE STYLES */
+.cake-stage {
+    position: relative; width: 300px; height: 300px;
+    display: flex; justify-content: center; align-items: flex-end;
+}
+.profile-reveal {
+    position: absolute; bottom: 80px; width: 140px; height: 140px;
+    border-radius: 50%; border: 5px solid var(--gold);
+    overflow: hidden; opacity: 0; transform: scale(0.5) translateY(50px);
+    transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 1; box-shadow: 0 0 30px var(--gold);
+    background: #000;
+}
+.profile-reveal img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.profile-reveal.show { opacity: 1; transform: scale(1) translateY(-140px); }
+
+.cake-structure {
+    position: relative; width: 260px; height: 160px; z-index: 2;
+}
+.cake-structure::before {
+    content: ''; position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px;
+    background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+    z-index: -1; border-radius: 15px; filter: blur(10px); opacity: 0.7;
+    animation: rainbowGlow 20s linear infinite;
+}
+@keyframes rainbowGlow { 0% { background-position: 0% 50%; } 100% { background-position: 400% 50%; } }
+
+.layer { width: 100%; position: absolute; left: 0; border-radius: 10px; }
+.layer-bottom { height: 70px; bottom: 0; background: var(--blue-cake); border-bottom: 8px solid #0f2547; }
+.layer-middle { height: 60px; bottom: 50px; width: 90%; left: 5%; background: var(--blue-cake); border-bottom: 6px solid #0f2547; }
+.layer-top { height: 60px; bottom: 100px; width: 80%; left: 10%; background: var(--yellow-cake); border-radius: 10px 10px 0 0; }
+
+.icing-drips { position: absolute; top: 0; width: 100%; display: flex; }
+.icing-drips span { flex: 1; height: 25px; background: var(--yellow-cake); border-radius: 0 0 15px 15px; margin: 0 2px; }
+.icing-drips span:nth-child(even) { height: 35px; }
+
+.cake-name {
+    position: absolute; top: 50%; width: 100%; text-align: center;
+    font-family: 'Playfair Display', serif; color: var(--blue-cake);
+    font-weight: 900; font-size: 1.0rem; letter-spacing: 1px;
+    transform: translateY(-50%);
+}
+.sparkle { color: white; animation: blink 1s infinite; }
+
+.candles-container { position: absolute; top: -35px; width: 100%; display: flex; justify-content: center; gap: 20px; }
+.candle { width: 12px; height: 40px; background: white; background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff005d 5px, #ff005d 10px); border-radius: 4px; position: relative; }
+.flame { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 14px; height: 20px; background: radial-gradient(#fff, #ffae00, #ff4500); border-radius: 50% 50% 20% 20%; box-shadow: 0 0 10px #ffae00, 0 0 20px #ff4500; animation: flicker 0.5s infinite alternate; }
+.smoke { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); width: 8px; height: 20px; background: rgba(255,255,255,0.6); filter: blur(4px); opacity: 0; border-radius: 50%; }
+.smoke.rise { animation: smokeRise 2s forwards; }
+
+@keyframes flicker { 0% { transform: translateX(-50%) scale(1); opacity: 0.9; } 100% { transform: translateX(-50%) scale(1.1); opacity: 1; } }
+@keyframes smokeRise { 0% { opacity: 0.8; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-50px); } }
+
+.nav-dock { margin-top: 30px; display: flex; gap: 15px; }
+.nav-dock button { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 10px 20px; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+.nav-dock button:hover { background: rgba(255,255,255,0.3); }
+
+/* === 7. 3D CIRCULAR CAROUSEL === */
+.carousel-scene {
+    perspective: 1000px; width: 100%; height: 450px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+.carousel {
+    position: relative; width: 200px; height: 280px;
+    transform-style: preserve-3d;
+    animation: rotate 20s linear infinite; 
+    transition: animation-play-state 0.3s;
+}
+.carousel:hover { animation-play-state: paused; }
+@keyframes rotate { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+
+.card {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    transform: rotateY(calc(var(--i) * 40deg)) translateZ(300px);
+    -webkit-box-reflect: below 2px linear-gradient(transparent, transparent, rgba(0,0,0,0.3));
+    cursor: pointer; background: #000; border-radius: 15px;
+}
+.card img { width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 15px; border: 3px solid var(--gold); transition: transform 0.3s; }
+.card:hover img { transform: scale(1.1); box-shadow: 0 0 20px var(--gold); }
+
+/* === 8. WISHES (SCROLL FIXES) === */
+.wishes-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px; width: 100%; max-width: 900px; 
+    padding: 20px;
+    padding-bottom: 100px; /* IMPORTANT: Extra padding so last item is visible */
+}
+.wish-card {
+    background: rgba(0,0,0,0.3); padding: 20px; border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1); text-align: center;
+}
+.avatar {
+    width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px;
+    object-fit: cover;
+}
+
+.btn-back {
+    margin: 20px 0; background: transparent; border: 1px solid white; color: white; padding: 10px 30px; border-radius: 20px;
+    flex-shrink: 0; 
+}
+
+/* Mobile Tweak */
+@media (max-width: 600px) {
+    .card { transform: rotateY(calc(var(--i) * 40deg)) translateZ(240px); }
+    .title-reveal { font-size: 2rem; }
+    .lightbox img { max-width: 95%; border-width: 2px; }
+}
